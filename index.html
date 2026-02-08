@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>圈圈叉叉測試版</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin-top: 50px;
+}
+h1 {
+  margin-bottom: 30px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-template-rows: repeat(3, 100px);
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.cell {
+  background: #f0f0f0;
+  font-size: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cell:hover {
+  background: #ddd;
+}
+#status {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+button {
+  padding: 8px 20px;
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<h1>圈圈叉叉測試版</h1>
+
+<div class="board" id="board"></div>
+
+<div id="status">目前玩家：O</div>
+<button onclick="resetGame()">重新開始</button>
+
+<script>
+const board = document.getElementById("board");
+const statusText = document.getElementById("status");
+let cells = [];
+let currentPlayer = "O";
+let gameActive = true;
+
+const winPatterns = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+// 建立格子
+for(let i=0;i<9;i++){
+  const cell = document.createElement("div");
+  cell.classList.add("cell");
+  cell.dataset.index = i;
+  cell.addEventListener("click", cellClick);
+  board.appendChild(cell);
+  cells.push(cell);
+}
+
+function cellClick(e){
+  const cell = e.target;
+  if(cell.textContent !== "" || !gameActive) return;
+
+  cell.textContent = currentPlayer;
+
+  if(checkWin()){
+    statusText.textContent = "玩家 " + currentPlayer + " 獲勝！";
+    gameActive = false;
+    return;
+  }
+
+  if(cells.every(c => c.textContent !== "")){
+    statusText.textContent = "平手！";
+    gameActive = false;
+    return;
+  }
+
+  currentPlayer = currentPlayer === "O" ? "X" : "O";
+  statusText.textContent = "目前玩家：" + currentPlayer;
+}
+
+function checkWin(){
+  return winPatterns.some(pattern=>{
+    return pattern.every(index=>{
+      return cells[index].textContent === currentPlayer;
+    });
+  });
+}
+
+function resetGame(){
+  cells.forEach(cell => cell.textContent = "");
+  currentPlayer = "O";
+  gameActive = true;
+  statusText.textContent = "目前玩家：O";
+}
+</script>
+
+</body>
+</html>
